@@ -481,6 +481,9 @@ impl State {
             VoxelGroupAction::Merge => {
                 self.voxel_scene.merge_voxel_group();
             }
+            VoxelGroupAction::NegativeMerge => {
+                self.voxel_scene.negative_merge_voxel_group();
+            }
             VoxelGroupAction::Duplicate => {
                 self.voxel_scene.duplicate_voxel_groups();
             }
@@ -1362,7 +1365,7 @@ impl State {
             });
         let _voxel_set_window = egui::Window::new("Voxel Groups")
             .title_frame(self.styled_title_frame(ui))
-            .default_width(280.0)
+            .default_width(310.0)
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::RIGHT_TOP, [0.0, top_offset])
@@ -1409,13 +1412,25 @@ impl State {
                             self.voxel_scene.merge_voxel_group();
                         }
                         let Some(button) =
+                            self.voxel_group_control_button_with_name("Negative_Merge_Voxel_Group")
+                        else {
+                            return;
+                        };
+                        if ui
+                            .add(button)
+                            .on_hover_text("Set complement operation on the top selected voxel group. Remove all voxels of the positions present in the voxel group below. (Shortcut:Shift+4)")
+                            .clicked()
+                        {
+                            self.voxel_scene.negative_merge_voxel_group();
+                        }
+                        let Some(button) =
                             self.voxel_group_control_button_with_name("Duplicate_Voxel_Group")
                         else {
                             return;
                         };
                         if ui
                             .add(button)
-                            .on_hover_text("Duplicate the selected voxel group. (Shortcut:Shift+4)")
+                            .on_hover_text("Duplicate the selected voxel group. (Shortcut:Shift+5)")
                             .clicked()
                         {
                             self.voxel_scene.reset_input_state();
@@ -1430,7 +1445,7 @@ impl State {
                         if ui
                             .add(button)
                             .on_hover_text(
-                                "Move the selected vertex group up one place in the hierarchy (Shortcut:Shift+5)",
+                                "Move the selected vertex group up one place in the hierarchy (Shortcut:Shift+6)",
                             )
                             .clicked()
                         {
@@ -1445,7 +1460,7 @@ impl State {
                         if ui
                             .add(button)
                             .on_hover_text(
-                                "Move the selected vertex group down one place in the hierarchy (Shortcut:Shift+6)",
+                                "Move the selected vertex group down one place in the hierarchy (Shortcut:Shift+7)",
                             )
                             .clicked()
                         {

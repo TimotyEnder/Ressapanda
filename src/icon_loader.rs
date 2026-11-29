@@ -14,6 +14,8 @@ const STYLE: &[u8] = include_bytes!("../Assets/Icons/style.png");
 const ADD_VOXEL_GROUP: &[u8] = include_bytes!("../Assets/Icons/add_voxel_group.png");
 const DELETE_VOXEL_GROUP: &[u8] = include_bytes!("../Assets/Icons/delete_voxel_group.png");
 const MERGE_VOXEL_GROUP: &[u8] = include_bytes!("../Assets/Icons/merge_voxel_group.png");
+const NEGATIVE_MERGE_VOXEL_GROUP: &[u8] =
+    include_bytes!("../Assets/Icons/negative_merge_voxel_group.png");
 const MOVE_VOXEL_GROUP_UP: &[u8] = include_bytes!("../Assets/Icons/move_voxel_group_up.png");
 const MOVE_VOXEL_GROUP_DOWN: &[u8] = include_bytes!("../Assets/Icons/move_voxel_group_down.png");
 const DUPLICATE_VOXEL_GROUP: &[u8] = include_bytes!("../Assets/Icons/duplicate_voxel_group.png");
@@ -47,6 +49,7 @@ impl IconLoader {
             (ADD_VOXEL_GROUP, "Add_Voxel_Group"),
             (DELETE_VOXEL_GROUP, "Delete_Voxel_Group"),
             (MERGE_VOXEL_GROUP, "Merge_Voxel_Group"),
+            (NEGATIVE_MERGE_VOXEL_GROUP, "Negative_Merge_Voxel_Group"),
             (DUPLICATE_VOXEL_GROUP, "Duplicate_Voxel_Group"),
             (MOVE_VOXEL_GROUP_DOWN, "Move_Voxel_Group_Down"),
             (MOVE_VOXEL_GROUP_UP, "Move_Voxel_Group_Up"),
