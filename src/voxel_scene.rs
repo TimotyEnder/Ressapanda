@@ -1194,15 +1194,28 @@ impl VoxelScene {
             .map(|(_, voxel)| voxel.id)
             .collect::<Vec<VoxelGroupId>>();
 
-        let removed_groups = self
+        let removed_groups: Vec<(usize, VoxelGroup)> = self
             .voxel_groups
-            .extract_if(.., |element| return !selected_ids.contains(&element.id))
-            .into_iter();
-        for group in removed_groups {
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| self.current_voxel_groups_selected.contains(index))
+            .map(|(index, voxel)| {
+                let kept_before = self.voxel_groups[..index]
+                    .iter()
+                    .filter(|kept| selected_ids.contains(&kept.id))
+                    .count();
+                (kept_before, voxel.clone())
+            })
+            .collect();
+        self.voxel_groups
+            .extract_if(.., |element| !selected_ids.contains(&element.id))
+            .count();
+        for (index, group) in removed_groups {
             self.current_change
                 .get_or_insert_with(Change::new)
                 .add_step(crate::change::change::Step::RemoveGroup {
                     group_id: group.id,
+                    index,
                     name: group.name,
                     visible: group.visible,
                     center: group.center,
@@ -1311,6 +1324,7 @@ impl VoxelScene {
                         .get_or_insert_with(Change::new)
                         .add_step(crate::change::change::Step::RemoveGroup {
                             group_id: to_merge.id,
+                            index: shift_index,
                             name: String::from(&to_merge.name),
                             visible: to_merge.visible,
                             center: to_merge.center,
@@ -1327,14 +1341,16 @@ impl VoxelScene {
                             changes: to_merge
                                 .position_to_voxel
                                 .values()
-                                .filter(|voxel| {
+                                .filter_map(|voxel| {
                                     self.voxel_groups[self.current_voxel_groups_selected[0]]
                                         .position_to_voxel
-                                        .contains_key(&VoxelScenePosition::from_voxel_position(
+                                        .get(&VoxelScenePosition::from_voxel_position(
                                             voxel.get_position(),
                                         ))
+                                        .map(|removed_voxel| {
+                                            (Some(removed_voxel.to_snapshot()), None)
+                                        })
                                 })
-                                .map(|voxel| (Some(voxel.to_snapshot()), None))
                                 .collect::<Vec<(Option<VoxelSnapshot>, Option<VoxelSnapshot>)>>(),
                         });
                     self.voxel_groups[self.current_voxel_groups_selected[0]]
@@ -1362,6 +1378,7 @@ impl VoxelScene {
                         .get_or_insert_with(Change::new)
                         .add_step(crate::change::change::Step::RemoveGroup {
                             group_id: to_merge.id,
+                            index: shift_index,
                             name: String::from(&to_merge.name),
                             visible: to_merge.visible,
                             center: to_merge.center,

@@ -42,6 +42,7 @@ pub enum Step {
     },
     RemoveGroup {
         group_id: VoxelGroupId,
+        index: usize,
         name: String,
         visible: bool,
         center: Vector3<f32>,
@@ -165,6 +166,7 @@ impl Step {
             }
             RemoveGroup {
                 group_id,
+                index,
                 name,
                 visible,
                 center,
@@ -186,7 +188,15 @@ impl Step {
                 voxel_group.visible = *visible;
                 voxel_group.center = *center;
                 voxel_group.editing_name = false;
-                scene.voxel_groups_ref_mut().push(voxel_group);
+                let insertion_index = (*index).max(1).min(scene.voxel_groups_ref_mut().len());
+                scene
+                    .voxel_groups_ref_mut()
+                    .insert(insertion_index, voxel_group);
+                for selected_index in scene.current_voxel_group_selected_ref_mut().iter_mut() {
+                    if *selected_index >= insertion_index {
+                        *selected_index += 1;
+                    }
+                }
             }
             VoxelGridResize { diff } => {
                 let ((before_w, before_l), _) = diff;
@@ -364,10 +374,11 @@ impl Step {
             }
             RemoveGroup {
                 group_id,
-                name,
-                visible,
-                center,
-                voxels,
+                name: _,
+                visible: _,
+                center: _,
+                voxels: _,
+                ..
             } => {
                 let index_of_group_to_remove_opt = scene
                     .voxel_groups_ref_mut()

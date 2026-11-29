@@ -18,7 +18,7 @@ Quick Roadmap (no one wants to read a long one):
 1. More export types (I obviously accept suggestions)
 2. More properties for the brush (metal, roughness, maybe emission)
 3. More tools/select modes if I find it necessary after field testing Ressapanda in my games
-4. More actions to make game dev easier: voxel terrain generation with noise, an auto grass brush, or something of this like
+4. More actions to make game dev easier: voxel terrain generation with noise and similar helpers
 
 And much more when we get there!
 
@@ -58,8 +58,9 @@ The tool decides what happens to each voxel the selection mode returns.
 | <img src="Assets/Icons/add.png" width="32" /> | Add | Places a voxel in the brush color. | A |
 | <img src="Assets/Icons/style.png" width="32" /> | Style | Recolors existing voxels with the brush color. | S |
 | <img src="Assets/Icons/del.png" width="32" /> | Delete | Removes voxels. | D |
-| <img src="Assets/Icons/cut.png" width="32" /> | Cut | Collects the selected voxels into a fragment that can be turned into its own voxel group. | F |
+| <img src="Assets/Icons/cut.png" width="32" /> | Cut | Collects the selected voxels into a fragment. The "Current Fragment" window lists the counts per group; Add to Separate Group creates a new group from the fragment, while Cancel Selection discards it. | F |
 | <img src="Assets/Icons/color_picker.png" width="32" /> | Color Picker | Reads the color under the cursor. Selecting more than one voxel averages the colors. | H |
+| <img src="Assets/Icons/grass.png" width="32" /> | Grass | Paints a grass zone over the selected voxels. The "Current Grass Zone Selection" window lets you set the minimum and maximum grass height and the chance (as a percentage) that each selected position grows grass. Press Finalize to generate the grass, or Cancel Selection to discard the zone. Only positions with no voxel directly above them in a visible group receive grass, and the new voxels use the current brush color. | G |
 
 Undo and Redo operate like a stack. Undoing a change and then making another change deletes any actions previously undone (might change in the future?).
 
@@ -71,6 +72,7 @@ Undo and Redo operate like a stack. Undoing a change and then making another cha
 | <img src="Assets/Icons/skewed_mode_on.png" width="32" /> <img src="Assets/Icons/skewed_mode_off.png" width="32" /> | Skewed Mode | Allows voxels to be placed on other voxels' vertices and edge midpoints. Hold Control to enable it temporarily, or use the toolbar button to toggle it. | Hold Ctrl |
 | <img src="Assets/Icons/undo.png" width="32" /> | Undo | Reverts the last change. | Ctrl + Z |
 | <img src="Assets/Icons/redo.png" width="32" /> | Redo | Reapplies the last undone change. | Ctrl + Y or Ctrl + Shift + Z |
+| | Brush Color | Opens the brush color popup with RGB and alpha sliders, a hex input, and a queue of up to ten recently used colors. | C |
 
 ## Model Actions
 
@@ -85,16 +87,19 @@ Undo and Redo operate like a stack. Undoing a change and then making another cha
 
 A Voxel Group is a layer-like semantic term in Ressapanda. They can be ordered, moved, duplicated, and voxels can move from one group to another. If there are two voxels in the same position in two different groups, the voxel in the group that is lower in the hierarchy (closer to the bottom of the group list) is displayed on top. Groups that are not visible are not exported.
 
+Click a group in the list to select it. Ctrl+click adds or removes a group from the selection, and Shift+click selects a continuous range starting from the last group you clicked. Model actions and duplication apply to every selected group; merges require exactly one selected group. Double-click a group's name to rename it. Selecting a group briefly highlights its voxels to make them easier to spot.
+
 ### Voxel Group Actions
 
 | Icon | Name | Description | Shortcut |
 | --- | --- | --- | --- |
 | <img src="Assets/Icons/add_voxel_group.png" width="32" /> | Add Voxel Group | Adds a new voxel group to the scene. | Shift + 1 |
 | <img src="Assets/Icons/delete_voxel_group.png" width="32" /> | Delete Voxel Group | Removes the selected voxel group after a confirmation. | Shift + 2 |
-| <img src="Assets/Icons/merge_voxel_group.png" width="32" /> | Merge Voxel Group | Merges the selected voxel group into the group below it. | Shift + 3 |
-| <img src="Assets/Icons/duplicate_voxel_group.png" width="32" /> | Duplicate Voxel Group | Copies the selected voxel group. | Shift + 4 |
-| <img src="Assets/Icons/move_voxel_group_up.png" width="32" /> | Move Voxel Group Up | Moves the selected voxel group up one place in the hierarchy. | Shift + 5 |
-| <img src="Assets/Icons/move_voxel_group_down.png" width="32" /> | Move Voxel Group Down | Moves the selected voxel group down one place in the hierarchy. | Shift + 6 |
+| <img src="Assets/Icons/merge_voxel_group.png" width="32" /> | Merge Voxel Group | Merges the group below the selected group into it. Voxels from the lower group are added to the selected group, overwriting any voxel at the same position, and the lower group is deleted. | Shift + 3 |
+| <img src="Assets/Icons/negative_merge_voxel_group.png" width="32" /> | Negative Merge | Removes from the selected group every voxel whose position is occupied in the group below it, then deletes the lower group. Unlike Merge, no voxels are copied: only overlapping positions in the selected group are removed, and non-overlapping voxels in the lower group are discarded with it. Requires exactly one selected group with a group below it. | Shift + 4 |
+| <img src="Assets/Icons/duplicate_voxel_group.png" width="32" /> | Duplicate Voxel Group | Copies the selected voxel group. | Shift + 5 |
+| <img src="Assets/Icons/move_voxel_group_up.png" width="32" /> | Move Voxel Group Up | Moves the selected voxel group up one place in the hierarchy. | Shift + 6 |
+| <img src="Assets/Icons/move_voxel_group_down.png" width="32" /> | Move Voxel Group Down | Moves the selected voxel group down one place in the hierarchy. | Shift + 7 |
 | <img src="Assets/Icons/voxel_group_visible.png" width="32" /> <img src="Assets/Icons/voxel_group_invisible.png" width="32" /> | Show / Hide Voxel Group | Toggles the visibility of a voxel group without deleting it. | None |
 
 ## Export Formats

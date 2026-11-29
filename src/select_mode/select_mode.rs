@@ -81,7 +81,7 @@ pub fn select_mode_tooltip_from_name(name: &str) -> Option<&str> {
         }
         "Wand" => {
             return Some(
-                "Magic Wand. Selects adjacent voxels with a color difference based on the tolerance setting.(Shortcut:Y)",
+                "Magic Wand. Selects adjacent voxels that share the clicked voxel's color. (Shortcut:Y)",
             );
         }
         _ => return None,
