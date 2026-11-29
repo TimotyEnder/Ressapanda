@@ -14,6 +14,7 @@ pub enum VoxelGroupAction {
     Create,
     Delete,
     Merge,
+    NegativeMerge,
     Duplicate,
     MoveUp,
     MoveDown,
@@ -127,9 +128,10 @@ impl KeyInputManager {
                 KeyCode::Digit1 => return VoxelGroupAction::Create,
                 KeyCode::Digit2 => return VoxelGroupAction::Delete,
                 KeyCode::Digit3 => return VoxelGroupAction::Merge,
-                KeyCode::Digit4 => return VoxelGroupAction::Duplicate,
-                KeyCode::Digit5 => return VoxelGroupAction::MoveUp,
-                KeyCode::Digit6 => return VoxelGroupAction::MoveDown,
+                KeyCode::Digit4 => return VoxelGroupAction::NegativeMerge,
+                KeyCode::Digit5 => return VoxelGroupAction::Duplicate,
+                KeyCode::Digit6 => return VoxelGroupAction::MoveUp,
+                KeyCode::Digit7 => return VoxelGroupAction::MoveDown,
                 _ => return VoxelGroupAction::None,
             }
         }

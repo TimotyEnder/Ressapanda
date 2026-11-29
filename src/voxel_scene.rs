@@ -120,6 +120,11 @@ impl VoxelGroup {
     pub fn merge_with(&mut self, other: VoxelGroup) {
         self.position_to_voxel.extend(other.position_to_voxel);
     }
+    pub fn negative_merge_with(&mut self, other: VoxelGroup) {
+        for (position, _) in other.position_to_voxel.iter() {
+            self.position_to_voxel.remove(position);
+        }
+    }
     pub fn as_a_copy_of(other: &VoxelGroup, name: String, id_counter: VoxelGroupId) -> Self {
         Self {
             position_to_voxel: BTreeMap::clone(&other.position_to_voxel),
@@ -1295,6 +1300,57 @@ impl VoxelScene {
             .add_step(crate::change::change::Step::VoxelGroupUpShift {
                 indices: self.current_voxel_groups_selected.clone(),
             });
+    }
+    pub fn negative_merge_voxel_group(&mut self) {
+        if self.voxel_groups.len() > 1 {
+            if self.current_voxel_groups_selected.len() == 1 {
+                let shift_index = self.current_voxel_groups_selected[0] + 1;
+                if shift_index > 0 && shift_index < self.voxel_groups.len() {
+                    let to_merge = self.voxel_groups.remove(shift_index);
+                    self.current_change
+                        .get_or_insert_with(Change::new)
+                        .add_step(crate::change::change::Step::RemoveGroup {
+                            group_id: to_merge.id,
+                            name: String::from(&to_merge.name),
+                            visible: to_merge.visible,
+                            center: to_merge.center,
+                            voxels: to_merge
+                                .position_to_voxel
+                                .values()
+                                .map(|voxel| voxel.to_snapshot())
+                                .collect::<Vec<VoxelSnapshot>>(),
+                        });
+                    self.current_change
+                        .get_or_insert_with(Change::new)
+                        .add_step(crate::change::change::Step::VoxelChange {
+                            group_id: self.voxel_groups[self.current_voxel_groups_selected[0]].id,
+                            changes: to_merge
+                                .position_to_voxel
+                                .values()
+                                .filter(|voxel| {
+                                    self.voxel_groups[self.current_voxel_groups_selected[0]]
+                                        .position_to_voxel
+                                        .contains_key(&VoxelScenePosition::from_voxel_position(
+                                            voxel.get_position(),
+                                        ))
+                                })
+                                .map(|voxel| (Some(voxel.to_snapshot()), None))
+                                .collect::<Vec<(Option<VoxelSnapshot>, Option<VoxelSnapshot>)>>(),
+                        });
+                    self.voxel_groups[self.current_voxel_groups_selected[0]]
+                        .negative_merge_with(to_merge);
+                }
+                if let Some(shift_pos) = self
+                    .current_voxel_groups_selected
+                    .iter()
+                    .position(|element| *element == shift_index)
+                {
+                    self.current_voxel_groups_selected.remove(shift_pos);
+                }
+            }
+            self.voxels_changed = true;
+            self.saved = false;
+        }
     }
     pub fn merge_voxel_group(&mut self) {
         if self.voxel_groups.len() > 1 {
