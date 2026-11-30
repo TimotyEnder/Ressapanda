@@ -455,7 +455,52 @@ impl VoxelScene {
         if let Some(ref grass_zone) = self.current_grass_zone {
             for (voxel_group_id, its_voxels) in grass_zone {
                 for grass_pos in its_voxels.iter() {
-                    if !self.voxel_above_voxel_on_visible_layer(grass_pos) {
+                    if !self.voxel_above_voxel_on_visible_layer(grass_pos)
+                        && ![
+                            VoxelScenePosition {
+                                x: grass_pos.x + 1,
+                                z: grass_pos.z,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x - 1,
+                                z: grass_pos.z,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x,
+                                z: grass_pos.z + 1,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x,
+                                z: grass_pos.z - 1,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x + 1,
+                                z: grass_pos.z + 1,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x - 1,
+                                z: grass_pos.z - 1,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x + 1,
+                                z: grass_pos.z - 1,
+                                y: grass_pos.y + 1,
+                            },
+                            VoxelScenePosition {
+                                x: grass_pos.x - 1,
+                                z: grass_pos.z + 1,
+                                y: grass_pos.y + 1,
+                            },
+                        ]
+                        .iter()
+                        .any(|dir| voxels_to_add.contains(dir))
+                    {
                         let roll = rand::random_range(1.0..=100.0);
                         if roll < concentration_percentage {
                             let grass_height = rand::random_range(min_height..=max_height);
