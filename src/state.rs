@@ -1515,9 +1515,16 @@ impl State {
             .collapsible(false)
             .auto_sized()
             .show(ui, |ui| {
-                ["Single", "Area", "Extended", "Laser", "Line", "Wand"]
-                    .iter()
-                    .for_each(|name| self.selection_mode_toggle_button(ui, *name));
+                [
+                    "Single",
+                    "Area",
+                    "Extrusion Select",
+                    "Laser",
+                    "Line",
+                    "Wand",
+                ]
+                .iter()
+                .for_each(|name| self.selection_mode_toggle_button(ui, *name));
             });
         if let Some(inner) = selection_mode_window {
             top_offset = inner.response.rect.max.y + spacing;

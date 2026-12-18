@@ -110,6 +110,7 @@ pub fn find_all_voxels_that_itersect_ray(
     }
     return None;
 }
+//deprecated
 pub fn find_pos_of_ray_vectors_closest_point_to_voxel_pos(
     ray: Ray,
     voxel_pos: Vector3<f32>,
@@ -123,4 +124,43 @@ pub fn find_pos_of_ray_vectors_closest_point_to_voxel_pos(
         / (ray.direction.dot(ray.direction));
     let closest_point_to_voxel_on_ray_vector = ray.origin + (t_closest_to_voxel * ray.direction);
     closest_point_to_voxel_on_ray_vector
+}
+
+pub fn ray_plane_intersection(
+    ray: &Ray,
+    plane_point: Vector3<f32>,
+    plane_normal: Vector3<f32>,
+) -> Option<Point3<f32>> {
+    //plane: (P - Q)·N = 0, ray: P = O + tD
+    //substitute:  t = (Q - O)·N / (D·N)
+    //if D·N is ~0, the ray is parallel to the plane, so there is no single intersection
+    let denom = ray.direction.dot(plane_normal);
+    if denom.abs() < 1e-6 {
+        return None;
+    }
+    let t =
+        (plane_point - vec3(ray.origin.x, ray.origin.y, ray.origin.z)).dot(plane_normal) / denom;
+    Some(ray.origin + ray.direction * t)
+}
+
+pub fn ray_axis_signed_distance(
+    ray: &Ray,
+    axis_origin: Vector3<f32>,
+    axis_dir: Vector3<f32>,
+) -> Option<f32> {
+    //ray: R(t)=O+tD, axis: A(s)=Q+sU, w0=O-Q
+    //minimize |R(t)-A(s)|^2 to find the closest approach between both lines
+    //with a=D·D, b=D·U, c=U·U, d=D·w0, e=U·w0, solve for s
+    //s = (a*e - b*d) / (a*c - b*b); if denom ~0, the lines are parallel and s is ambiguous
+    let w0 = vec3(ray.origin.x, ray.origin.y, ray.origin.z) - axis_origin;
+    let a = ray.direction.dot(ray.direction);
+    let b = ray.direction.dot(axis_dir);
+    let c = axis_dir.dot(axis_dir);
+    let d = ray.direction.dot(w0);
+    let e = axis_dir.dot(w0);
+    let denom = a * c - b * b;
+    if denom.abs() < 1e-6 {
+        return None;
+    }
+    Some((a * e - b * d) / denom)
 }

@@ -1,9 +1,32 @@
 use std::collections::HashSet;
 
-use cgmath::{Vector3, vec3};
+use cgmath::{Point3, Vector3, vec3};
+use rand::fill;
 
 use crate::voxel_scene::{VoxelScene, VoxelScenePosition};
-
+#[derive(Clone, Copy)]
+pub enum ExtendFillDirection {
+    XPlane,
+    YPlane,
+    ZPlane,
+}
+impl ExtendFillDirection {
+    pub fn from_voxel_and_intercept_position(
+        voxel_position: &Vector3<f32>,
+        intercept_position: Point3<f32>,
+    ) -> Self {
+        let x_diff = (voxel_position.x - intercept_position.x).abs();
+        let y_diff = (voxel_position.y - intercept_position.y).abs();
+        let z_diff = (voxel_position.z - intercept_position.z).abs();
+        let mut diff_to_dir = [
+            (x_diff, ExtendFillDirection::XPlane),
+            (y_diff, ExtendFillDirection::YPlane),
+            (z_diff, ExtendFillDirection::ZPlane),
+        ];
+        diff_to_dir.sort_by(|a, b| a.0.total_cmp(&b.0));
+        return diff_to_dir[2].1.clone();
+    }
+}
 pub fn fill_positions_from_a_to_b(
     a_op_pos: Vector3<f32>,
     b_op_pos: Vector3<f32>,
@@ -134,4 +157,124 @@ pub fn magic_fill_from_a(a: Vector3<f32>, scene: &VoxelScene) -> Vec<Vector3<f32
         .into_iter()
         .map(|scene_pos| vec3(scene_pos.x as f32, scene_pos.y as f32, scene_pos.z as f32))
         .collect::<Vec<Vector3<f32>>>()
+}
+//use n=0 for temporary voxel for the extrusion select tool
+pub fn fill_plane_face_nth_extrusion(
+    scene: &VoxelScene,
+    extrusion: f32,
+    voxel_position: Vector3<f32>,
+    fill_direction: ExtendFillDirection,
+) -> Vec<Vector3<f32>> {
+    let start_pos = VoxelScenePosition::from_voxel_position(voxel_position);
+    if !scene.has_voxel_at(start_pos) {
+        return Vec::new();
+    }
+    let mut selected_positions: HashSet<VoxelScenePosition> = HashSet::new();
+    let mut directions: Vec<Vector3<f32>> = match fill_direction {
+        ExtendFillDirection::XPlane => vec![
+            Vector3::new(0.0, -1.0, 0.0),
+            Vector3::new(0.0, 1.0, 0.0),
+            Vector3::new(0.0, 0.0, -1.0),
+            Vector3::new(0.0, 0.0, 1.0),
+        ],
+        ExtendFillDirection::YPlane => vec![
+            Vector3::new(-1.0, 0.0, 0.0),
+            Vector3::new(1.0, 0.0, 0.0),
+            Vector3::new(0.0, 0.0, -1.0),
+            Vector3::new(0.0, 0.0, 1.0),
+        ],
+        ExtendFillDirection::ZPlane => vec![
+            Vector3::new(-1.0, 0.0, 0.0),
+            Vector3::new(1.0, 0.0, 0.0),
+            Vector3::new(0.0, -1.0, 0.0),
+            Vector3::new(0.0, 1.0, 0.0),
+        ],
+    };
+
+    if scene.get_skewed_mode_status() {
+        match fill_direction {
+            ExtendFillDirection::XPlane => directions.extend([
+                Vector3::new(0.0, -1.0, -1.0),
+                Vector3::new(0.0, -1.0, 1.0),
+                Vector3::new(0.0, 1.0, -1.0),
+                Vector3::new(0.0, 1.0, 1.0),
+            ]),
+            ExtendFillDirection::YPlane => directions.extend([
+                Vector3::new(-1.0, 0.0, -1.0),
+                Vector3::new(-1.0, 0.0, 1.0),
+                Vector3::new(1.0, 0.0, -1.0),
+                Vector3::new(1.0, 0.0, 1.0),
+            ]),
+            ExtendFillDirection::ZPlane => directions.extend([
+                Vector3::new(-1.0, -1.0, 0.0),
+                Vector3::new(-1.0, 1.0, 0.0),
+                Vector3::new(1.0, -1.0, 0.0),
+                Vector3::new(1.0, 1.0, 0.0),
+            ]),
+        }
+    }
+
+    let mut queue = Vec::new();
+    queue.push(start_pos);
+    while let Some(poped) = queue.pop() {
+        if selected_positions.contains(&poped) {
+            continue;
+        }
+        if scene.has_voxel_at(poped) {
+            selected_positions.insert(poped);
+            if voxel_is_part_of_face(&poped, &fill_direction, scene) {
+                for dir in directions.iter() {
+                    let new_pos = poped + VoxelScenePosition::from_voxel_position(*dir);
+                    if !selected_positions.contains(&new_pos)
+                        && voxel_is_part_of_face(&new_pos, &fill_direction, scene)
+                    {
+                        queue.push(new_pos);
+                    }
+                }
+            }
+        }
+    }
+    let extrusion_direction: Vector3<i32> = match fill_direction {
+        ExtendFillDirection::XPlane => vec3(1, 0, 0),
+        ExtendFillDirection::YPlane => vec3(0, 1, 0),
+        ExtendFillDirection::ZPlane => vec3(0, 0, 1),
+    };
+    //let sign: i32 = if extrusion >= 0.0 { 1 } else { -1 };
+    let sign: i32 = extrusion.signum() as i32;
+    let extrusion_amount: i32 = extrusion.abs().round() as i32;
+    let base: Vec<VoxelScenePosition> = selected_positions.iter().copied().collect();
+    for n in 1..=extrusion_amount {
+        for pos in base.iter() {
+            selected_positions.insert(VoxelScenePosition {
+                x: pos.x + extrusion_direction.x * n * sign,
+                y: pos.y + extrusion_direction.y * n * sign,
+                z: pos.z + extrusion_direction.z * n * sign,
+            });
+        }
+    }
+    selected_positions
+        .into_iter()
+        .map(|scene_pos| vec3(scene_pos.x as f32, scene_pos.y as f32, scene_pos.z as f32))
+        .collect::<Vec<Vector3<f32>>>()
+}
+//used  so inner voxels in a given plane are not considered a face
+fn voxel_is_part_of_face(
+    voxel_position: &VoxelScenePosition,
+    fill_direction: &ExtendFillDirection,
+    scene: &VoxelScene,
+) -> bool {
+    match fill_direction {
+        ExtendFillDirection::XPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 1, y: 0, z: 0 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: -1, y: 0, z: 0 });
+        }
+        ExtendFillDirection::YPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 1, z: 0 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: -1, z: 0 });
+        }
+        ExtendFillDirection::ZPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 0, z: 1 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 0, z: -1 });
+        }
+    }
 }
