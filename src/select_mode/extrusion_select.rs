@@ -11,12 +11,12 @@ use crate::{
     tools::key_input_manager::ModifierKeysStatus,
 };
 
-pub struct ExtendedAreaSelectMode {
+pub struct ExtrusionSelectMode {
     face_selected: bool,
     fill_direction: Option<ExtendFillDirection>,
     face_voxel_pos: Option<Vector3<f32>>,
 }
-impl ExtendedAreaSelectMode {
+impl ExtrusionSelectMode {
     pub fn new() -> Self {
         Self {
             face_selected: false,
@@ -64,7 +64,7 @@ impl ExtendedAreaSelectMode {
         ray_axis_signed_distance(ray, face_voxel_pos, axis)
     }
 }
-impl SelectMode for ExtendedAreaSelectMode {
+impl SelectMode for ExtrusionSelectMode {
     fn mouse_down(
         &mut self,
         mouse_x: f64,
@@ -184,10 +184,10 @@ impl SelectMode for ExtendedAreaSelectMode {
     }
 
     fn name(&self) -> &'static str {
-        "Extended"
+        "Extrusion Select"
     }
 
     fn tooltip(&self) -> &'static str {
-        "Extended Area Select(Shortcut:E)\n(Shift) to clamp initial selection  to square/cube"
+        "Extrusion Select (Shortcut:E). Extrudes a face along its normal in either direction. Skewed mode includes diagonal neighbours in  face selection"
     }
 }

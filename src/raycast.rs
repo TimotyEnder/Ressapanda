@@ -110,6 +110,7 @@ pub fn find_all_voxels_that_itersect_ray(
     }
     return None;
 }
+//deprecated
 pub fn find_pos_of_ray_vectors_closest_point_to_voxel_pos(
     ray: Ray,
     voxel_pos: Vector3<f32>,

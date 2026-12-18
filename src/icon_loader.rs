@@ -4,7 +4,7 @@ use egui::{TextureHandle, TextureOptions};
 
 const SINGLE_SELECT: &[u8] = include_bytes!("../Assets/Icons/single_select.png");
 const AREA_SELECT: &[u8] = include_bytes!("../Assets/Icons/area_select.png");
-const EX_AREA_SELECT: &[u8] = include_bytes!("../Assets/Icons/extended_area_select.png");
+const EXTRUSION_SELECT: &[u8] = include_bytes!("../Assets/Icons/extrusion_select.png");
 const LASER_SELECT: &[u8] = include_bytes!("../Assets/Icons/laser_select.png");
 const LINE_SELECT: &[u8] = include_bytes!("../Assets/Icons/line_select.png");
 const MAGIC_WAND_SELECT: &[u8] = include_bytes!("../Assets/Icons/magic_wand.png");
@@ -39,7 +39,7 @@ impl IconLoader {
         [
             (SINGLE_SELECT, "Single"),
             (AREA_SELECT, "Area"),
-            (EX_AREA_SELECT, "Extended"),
+            (EXTRUSION_SELECT, "Extrusion Select"),
             (LASER_SELECT, "Laser"),
             (LINE_SELECT, "Line"),
             (MAGIC_WAND_SELECT, "Wand"),

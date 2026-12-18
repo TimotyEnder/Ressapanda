@@ -4,7 +4,7 @@ use crate::{
     brushes::brush::Brush,
     camera::Camera,
     select_mode::{
-        area_select_mode::AreaSelectMode, extended_area_select::ExtendedAreaSelectMode,
+        area_select_mode::AreaSelectMode, extrusion_select::ExtrusionSelectMode,
         laser_select_mode::LaserSelectMode, line_select::LineSelectMode,
         magic_wand_select_mode::MagicWandSelectMode, single_select_mode::SingleSelectMode,
     },
@@ -55,7 +55,7 @@ pub fn select_mode_from_name(name: &'static str) -> Option<Box<dyn SelectMode>> 
     match name {
         "Single" => return Some(Box::new(SingleSelectMode::new())),
         "Area" => return Some(Box::new(AreaSelectMode::new())),
-        "Extended" => return Some(Box::new(ExtendedAreaSelectMode::new())),
+        "Extrusion Select" => return Some(Box::new(ExtrusionSelectMode::new())),
         "Laser" => return Some(Box::new(LaserSelectMode::new())),
         "Line" => return Some(Box::new(LineSelectMode::new())),
         "Wand" => return Some(Box::new(MagicWandSelectMode::new())),
@@ -68,9 +68,9 @@ pub fn select_mode_tooltip_from_name(name: &str) -> Option<&str> {
             return Some("Single Select Mode (Shortcut:Q). For continuous operation, hold (Shift)");
         }
         "Area" => return Some("Area Select Mode (Shortcut:W)\n(Shift) to clamp to square/cube"),
-        "Extended" => {
+        "Extrusion Select" => {
             return Some(
-                "Extended Area Select(Shortcut:E).\n(Shift) to clamp initial selection  to square/cube",
+                "Extrusion Select (Shortcut:E). Extrudes a face along its normal in either direction. Skewed mode includes diagonal neighbours in  face selection",
             );
         }
         "Laser" => return Some("Laser Select (Shortcut:r)"),

@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 use cgmath::{Point3, Vector3, vec3};
+use rand::fill;
 
 use crate::voxel_scene::{VoxelScene, VoxelScenePosition};
 #[derive(Clone, Copy)]
@@ -157,7 +158,7 @@ pub fn magic_fill_from_a(a: Vector3<f32>, scene: &VoxelScene) -> Vec<Vector3<f32
         .map(|scene_pos| vec3(scene_pos.x as f32, scene_pos.y as f32, scene_pos.z as f32))
         .collect::<Vec<Vector3<f32>>>()
 }
-//use n=0  for temporary voxel for the extended area tool
+//use n=0 for temporary voxel for the extrusion select tool
 pub fn fill_plane_face_nth_extrusion(
     scene: &VoxelScene,
     extrusion: f32,
@@ -221,10 +222,14 @@ pub fn fill_plane_face_nth_extrusion(
         }
         if scene.has_voxel_at(poped) {
             selected_positions.insert(poped);
-            for dir in directions.iter() {
-                let new_pos = poped + VoxelScenePosition::from_voxel_position(*dir);
-                if !selected_positions.contains(&new_pos) {
-                    queue.push(new_pos);
+            if voxel_is_part_of_face(&poped, &fill_direction, scene) {
+                for dir in directions.iter() {
+                    let new_pos = poped + VoxelScenePosition::from_voxel_position(*dir);
+                    if !selected_positions.contains(&new_pos)
+                        && voxel_is_part_of_face(&new_pos, &fill_direction, scene)
+                    {
+                        queue.push(new_pos);
+                    }
                 }
             }
         }
@@ -251,4 +256,25 @@ pub fn fill_plane_face_nth_extrusion(
         .into_iter()
         .map(|scene_pos| vec3(scene_pos.x as f32, scene_pos.y as f32, scene_pos.z as f32))
         .collect::<Vec<Vector3<f32>>>()
+}
+//used  so inner voxels in a given plane are not considered a face
+fn voxel_is_part_of_face(
+    voxel_position: &VoxelScenePosition,
+    fill_direction: &ExtendFillDirection,
+    scene: &VoxelScene,
+) -> bool {
+    match fill_direction {
+        ExtendFillDirection::XPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 1, y: 0, z: 0 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: -1, y: 0, z: 0 });
+        }
+        ExtendFillDirection::YPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 1, z: 0 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: -1, z: 0 });
+        }
+        ExtendFillDirection::ZPlane => {
+            return !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 0, z: 1 })
+                || !scene.has_voxel_at(*voxel_position + VoxelScenePosition { x: 0, y: 0, z: -1 });
+        }
+    }
 }
