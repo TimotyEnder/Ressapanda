@@ -1583,6 +1583,11 @@ impl VoxelScene {
         }
         None
     }
+    pub fn has_voxel_at(&self, position: VoxelScenePosition) -> bool {
+        self.voxel_groups
+            .iter()
+            .any(|g| g.id != 0 && g.visible && g.position_to_voxel.contains_key(&position))
+    }
 }
 #[derive(Eq, PartialEq, PartialOrd, Ord, Hash, Clone, Copy)]
 pub struct VoxelScenePosition {

@@ -91,10 +91,15 @@ impl SelectMode for MagicWandSelectMode {
                         voxel.point_on_voxel_grid_closest_to_point(intersect_pos, skewed);
                     tool.temp_operate_with_position(operating_pos, scene, brush);
                 }
-            } else {
+            } else if let Some(voxel) =
+                scene.get_voxel_from_position_prioritizing_first_selected_set(voxel_pos)
+                && !voxel.is_grid()
+            {
                 for pos in magic_fill_from_a(voxel_pos, scene) {
                     tool.temp_operate_with_position(pos, scene, brush);
                 }
+            } else {
+                scene.force_voxel_scene_update();
             }
         } else {
             scene.force_voxel_scene_update();
