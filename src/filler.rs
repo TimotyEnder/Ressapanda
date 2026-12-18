@@ -1,9 +1,31 @@
 use std::collections::HashSet;
 
-use cgmath::{Vector3, vec3};
+use cgmath::{Point3, Vector3, vec3};
 
 use crate::voxel_scene::{VoxelScene, VoxelScenePosition};
-
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ExtendFillDirection {
+    XPlane,
+    YPlane,
+    ZPlane,
+}
+impl ExtendFillDirection {
+    pub fn from_voxel_and_intercept_position(
+        voxel_position: &Vector3<f32>,
+        intercept_position: &Point3<f32>,
+    ) -> Self {
+        let x_diff = (voxel_position.x - intercept_position.x).abs();
+        let y_diff = (voxel_position.y - intercept_position.y).abs();
+        let z_diff = (voxel_position.z - intercept_position.z).abs();
+        let mut diff_to_dir = [
+            (x_diff, ExtendFillDirection::XPlane),
+            (y_diff, ExtendFillDirection::YPlane),
+            (z_diff, ExtendFillDirection::ZPlane),
+        ];
+        diff_to_dir.sort_by(|a, b| a.0.total_cmp(&b.0));
+        return diff_to_dir[2].1.clone();
+    }
+}
 pub fn fill_positions_from_a_to_b(
     a_op_pos: Vector3<f32>,
     b_op_pos: Vector3<f32>,
@@ -128,6 +150,99 @@ pub fn magic_fill_from_a(a: Vector3<f32>, scene: &VoxelScene) -> Vec<Vector3<f32
                 }
             }
         }
+    }
+    selected_positions
+        .to_owned()
+        .into_iter()
+        .map(|scene_pos| vec3(scene_pos.x as f32, scene_pos.y as f32, scene_pos.z as f32))
+        .collect::<Vec<Vector3<f32>>>()
+}
+//use n=0  for temporary voxel for the extended area tool
+pub fn fill_plane_face_nth_extrusion(
+    scene: &VoxelScene,
+    extrusion: f32,
+    voxel_position: Vector3<f32>,
+    fill_direction: ExtendFillDirection,
+) -> Vec<Vector3<f32>> {
+    let Some(_) = scene.color_of_top_current_selection_voxel_at_pos(
+        VoxelScenePosition::from_voxel_position(voxel_position),
+    ) else {
+        return Vec::new();
+    };
+    let mut selected_positions: HashSet<VoxelScenePosition> = HashSet::new();
+    let mut directions: Vec<(ExtendFillDirection, Vector3<f32>)> = match fill_direction {
+        ExtendFillDirection::XPlane => vec![
+            (ExtendFillDirection::XPlane, Vector3::new(0.0, -1.0, 0.0)),
+            (ExtendFillDirection::XPlane, Vector3::new(0.0, 1.0, 0.0)),
+            (ExtendFillDirection::XPlane, Vector3::new(0.0, 0.0, -1.0)),
+            (ExtendFillDirection::XPlane, Vector3::new(0.0, 0.0, 1.0)),
+        ],
+        ExtendFillDirection::YPlane => vec![
+            (ExtendFillDirection::YPlane, Vector3::new(-1.0, 0.0, 0.0)),
+            (ExtendFillDirection::YPlane, Vector3::new(1.0, 0.0, 0.0)),
+            (ExtendFillDirection::YPlane, Vector3::new(0.0, 0.0, -1.0)),
+            (ExtendFillDirection::YPlane, Vector3::new(0.0, 0.0, 1.0)),
+        ],
+        ExtendFillDirection::ZPlane => vec![
+            (ExtendFillDirection::ZPlane, Vector3::new(-1.0, 0.0, 0.0)),
+            (ExtendFillDirection::ZPlane, Vector3::new(1.0, 0.0, 0.0)),
+            (ExtendFillDirection::ZPlane, Vector3::new(0.0, -1.0, 0.0)),
+            (ExtendFillDirection::ZPlane, Vector3::new(0.0, 1.0, 0.0)),
+        ],
+    };
+
+    if scene.get_skewed_mode_status() {
+        match fill_direction {
+            ExtendFillDirection::XPlane => directions.extend([
+                (ExtendFillDirection::XPlane, Vector3::new(0.0, -1.0, -1.0)),
+                (ExtendFillDirection::XPlane, Vector3::new(0.0, -1.0, 1.0)),
+                (ExtendFillDirection::XPlane, Vector3::new(0.0, 1.0, -1.0)),
+                (ExtendFillDirection::XPlane, Vector3::new(0.0, 1.0, 1.0)),
+            ]),
+            ExtendFillDirection::YPlane => directions.extend([
+                (ExtendFillDirection::YPlane, Vector3::new(-1.0, 0.0, -1.0)),
+                (ExtendFillDirection::YPlane, Vector3::new(-1.0, 0.0, 1.0)),
+                (ExtendFillDirection::YPlane, Vector3::new(1.0, 0.0, -1.0)),
+                (ExtendFillDirection::YPlane, Vector3::new(1.0, 0.0, 1.0)),
+            ]),
+            ExtendFillDirection::ZPlane => directions.extend([
+                (ExtendFillDirection::ZPlane, Vector3::new(-1.0, -1.0, 0.0)),
+                (ExtendFillDirection::ZPlane, Vector3::new(-1.0, 1.0, 0.0)),
+                (ExtendFillDirection::ZPlane, Vector3::new(1.0, -1.0, 0.0)),
+                (ExtendFillDirection::ZPlane, Vector3::new(1.0, 1.0, 0.0)),
+            ]),
+        }
+    }
+
+    let mut queue = Vec::new();
+    queue.push(VoxelScenePosition::from_voxel_position(voxel_position));
+    while let Some(poped) = queue.pop() {
+        if let Some(_) = scene.color_of_top_current_selection_voxel_at_pos(poped) {
+            selected_positions.insert(poped);
+            for (_, dir) in directions.iter() {
+                let new_pos = poped + VoxelScenePosition::from_voxel_position(*dir);
+                if !selected_positions.contains(&new_pos) {
+                    queue.push(new_pos);
+                }
+            }
+        }
+    }
+    let extrusion_direction: Vector3<f32> = match fill_direction {
+        ExtendFillDirection::XPlane => Vector3::new(1.0, 0.0, 0.0),
+        ExtendFillDirection::YPlane => Vector3::new(0.0, 1.0, 0.0),
+        ExtendFillDirection::ZPlane => Vector3::new(0.0, 0.0, 1.0),
+    };
+    let extrusion_amount: usize = extrusion.abs() as usize;
+    for n in 0..extrusion_amount {
+        let new_positions: Vec<VoxelScenePosition> = selected_positions
+            .iter()
+            .map(|pos| VoxelScenePosition {
+                x: pos.x + (extrusion_direction.x as i32 * n as i32 * extrusion.signum() as i32),
+                y: pos.y + (extrusion_direction.y as i32 * n as i32 * extrusion.signum() as i32),
+                z: pos.z + (extrusion_direction.z as i32 * n as i32 * extrusion.signum() as i32),
+            })
+            .collect();
+        selected_positions.extend(new_positions);
     }
     selected_positions
         .to_owned()
