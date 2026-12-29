@@ -46,6 +46,12 @@ const XM_DEL: &[u8] = include_bytes!("../Assets/Cursors/xmdel.png");
 const XM_CUT: &[u8] = include_bytes!("../Assets/Cursors/xmcut.png");
 const XM_CPICK: &[u8] = include_bytes!("../Assets/Cursors/xmcpick.png");
 const XM_GRASS: &[u8] = include_bytes!("../Assets/Cursors/xmgrss.png");
+const XC_ADD: &[u8] = include_bytes!("../Assets/Cursors/xcadd.png");
+const XC_STYLE: &[u8] = include_bytes!("../Assets/Cursors/xcstyle.png");
+const XC_DEL: &[u8] = include_bytes!("../Assets/Cursors/xcdel.png");
+const XC_CUT: &[u8] = include_bytes!("../Assets/Cursors/xccut.png");
+const XC_CPICK: &[u8] = include_bytes!("../Assets/Cursors/xccpick.png");
+const XC_GRASS: &[u8] = include_bytes!("../Assets/Cursors/xcgrss.png");
 
 pub struct CursorLoader {
     cursors: HashMap<String, CustomCursor>,
@@ -96,6 +102,12 @@ impl CursorLoader {
             (XM_CUT, "xm_cut"),
             (XM_CPICK, "xm_cpick"),
             (XM_GRASS, "xm_grss"),
+            (XC_ADD, "xc_add"),
+            (XC_DEL, "xc_del"),
+            (XC_STYLE, "xc_style"),
+            (XC_CUT, "xc_cut"),
+            (XC_CPICK, "xc_cpick"),
+            (XC_GRASS, "xc_grss"),
         ]
         .iter()
         .for_each(|(cursor_const, name)| {

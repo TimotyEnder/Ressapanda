@@ -1,4 +1,5 @@
 pub mod area_select_mode;
+pub mod circle_select;
 pub mod extrusion_select;
 pub mod laser_select_mode;
 pub mod line_select;

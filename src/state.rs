@@ -1522,6 +1522,7 @@ impl State {
                     "Laser",
                     "Line",
                     "Wand",
+                    "Circle",
                 ]
                 .iter()
                 .for_each(|name| self.selection_mode_toggle_button(ui, *name));

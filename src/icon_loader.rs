@@ -8,6 +8,7 @@ const EXTRUSION_SELECT: &[u8] = include_bytes!("../Assets/Icons/extrusion_select
 const LASER_SELECT: &[u8] = include_bytes!("../Assets/Icons/laser_select.png");
 const LINE_SELECT: &[u8] = include_bytes!("../Assets/Icons/line_select.png");
 const MAGIC_WAND_SELECT: &[u8] = include_bytes!("../Assets/Icons/magic_wand.png");
+const CIRCLE_SELECT: &[u8] = include_bytes!("../Assets/Icons/circle_select.png");
 const DEL: &[u8] = include_bytes!("../Assets/Icons/del.png");
 const ADD: &[u8] = include_bytes!("../Assets/Icons/add.png");
 const STYLE: &[u8] = include_bytes!("../Assets/Icons/style.png");
@@ -43,6 +44,7 @@ impl IconLoader {
             (LASER_SELECT, "Laser"),
             (LINE_SELECT, "Line"),
             (MAGIC_WAND_SELECT, "Wand"),
+            (CIRCLE_SELECT, "Circle"),
             (DEL, "Del"),
             (ADD, "Add"),
             (STYLE, "Style"),

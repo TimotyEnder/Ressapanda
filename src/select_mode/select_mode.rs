@@ -4,9 +4,10 @@ use crate::{
     brushes::brush::Brush,
     camera::Camera,
     select_mode::{
-        area_select_mode::AreaSelectMode, extrusion_select::ExtrusionSelectMode,
-        laser_select_mode::LaserSelectMode, line_select::LineSelectMode,
-        magic_wand_select_mode::MagicWandSelectMode, single_select_mode::SingleSelectMode,
+        area_select_mode::AreaSelectMode, circle_select::CircleSelectMode,
+        extrusion_select::ExtrusionSelectMode, laser_select_mode::LaserSelectMode,
+        line_select::LineSelectMode, magic_wand_select_mode::MagicWandSelectMode,
+        single_select_mode::SingleSelectMode,
     },
     tools::{key_input_manager::ModifierKeysStatus, tool::Tool},
     voxel_scene::VoxelScene,
@@ -59,6 +60,7 @@ pub fn select_mode_from_name(name: &'static str) -> Option<Box<dyn SelectMode>> 
         "Laser" => return Some(Box::new(LaserSelectMode::new())),
         "Line" => return Some(Box::new(LineSelectMode::new())),
         "Wand" => return Some(Box::new(MagicWandSelectMode::new())),
+        "Circle" => return Some(Box::new(CircleSelectMode::new())),
         _ => return None,
     };
 }
@@ -83,6 +85,9 @@ pub fn select_mode_tooltip_from_name(name: &str) -> Option<&str> {
             return Some(
                 "Magic Wand. Selects adjacent voxels that share the clicked voxel's color. (Shortcut:Y)",
             );
+        }
+        "Circle" => {
+            return Some("Circle Select Mode (Shortcut:U). Drag to select a circular area");
         }
         _ => return None,
     };
